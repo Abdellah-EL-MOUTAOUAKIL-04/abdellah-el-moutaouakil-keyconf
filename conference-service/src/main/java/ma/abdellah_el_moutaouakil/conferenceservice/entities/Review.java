@@ -1,9 +1,8 @@
 package ma.abdellah_el_moutaouakil.conferenceservice.entities;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,5 +16,8 @@ public class Review {
     private Long id;
     private LocalDate date;
     private String text;
+    @Min(1) @Max(5)
     private Integer stars;
+    @ManyToOne(fetch = FetchType.LAZY)
+    Conference conference;
 }

@@ -2,7 +2,9 @@ package ma.abdellah_el_moutaouakil.conferenceservice;
 
 import ma.abdellah_el_moutaouakil.conferenceservice.entities.Conference;
 import ma.abdellah_el_moutaouakil.conferenceservice.entities.ConferenceType;
+import ma.abdellah_el_moutaouakil.conferenceservice.entities.Review;
 import ma.abdellah_el_moutaouakil.conferenceservice.repository.ConferenceRespository;
+import ma.abdellah_el_moutaouakil.conferenceservice.repository.ReviewRepository;
 import ma.abdellah_el_moutaouakil.conferenceservice.service.ConferenceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
@@ -26,7 +28,7 @@ public class ConferenceServiceApplication {
     }
 
     @Bean
-    CommandLineRunner init(ConferenceService conferenceService) {
+    CommandLineRunner init(ConferenceService conferenceService, ReviewRepository reviewRepository) {
         return args -> {
             //creez moi deux conferences avec des donnes aleatoires
             Conference conference1=Conference.builder()
@@ -49,6 +51,28 @@ public class ConferenceServiceApplication {
                     .build();
             conferenceRespository.save(conference1);
             conferenceRespository.save(conference2);
+            //Creez moi des review aleatoires
+            Review r1=Review.builder()
+                    .text("Great conference!")
+                    .stars(5)
+                    .date(LocalDate.now())
+                    .conference(conference1)
+                    .build();
+            Review r2=Review.builder()
+                    .text("Bad conference!")
+                    .stars(1)
+                    .date(LocalDate.now().minusDays(1))
+                    .conference(conference1)
+                    .build();
+            Review r3=Review.builder()
+                    .text("Average conference!")
+                    .stars(3)
+                    .date(LocalDate.now().minusDays(2))
+                    .conference(conference2)
+                    .build();
+            reviewRepository.save(r1);
+            reviewRepository.save(r2);
+            reviewRepository.save(r3);
         };
     }
 }

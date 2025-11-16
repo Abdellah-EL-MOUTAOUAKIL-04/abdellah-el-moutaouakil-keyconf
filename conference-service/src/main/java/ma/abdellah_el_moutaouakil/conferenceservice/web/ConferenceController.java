@@ -18,18 +18,16 @@ public class ConferenceController {
     @GetMapping
     public List<ConferenceDTO> getConferences() {
         List<ConferenceDTO> conferences = conferenceService.getConferences();
-        System.out.println("conferences : " + conferences);
         conferences.forEach(conference -> {
             conference.getKeynotesIds().forEach(keynoteId -> {
                 System.out.println("keynoteId : " + keynoteId);
                 conference.getKeynotes().add(keynoteRestClient.getKeynoteById(keynoteId));
             });
         });
-        System.out.println("after rest client conferences : " + conferences);
         return conferences;
     }
     @GetMapping("/{id}")
-    public ConferenceDTO getConferenceById(Long id) {
+    public ConferenceDTO getConferenceById(@PathVariable Long id) {
         ConferenceDTO conferenceById = conferenceService.getConferenceById(id);
         conferenceById.getKeynotesIds().forEach(keynoteId -> {
             conferenceById.getKeynotes().add(keynoteRestClient.getKeynoteById(keynoteId));
@@ -37,7 +35,7 @@ public class ConferenceController {
         return conferenceById;
     }
     @PostMapping
-    public ConferenceDTO saveConference(ConferenceDTO conferenceDTO) {
+    public ConferenceDTO saveConference(@RequestBody ConferenceDTO conferenceDTO) {
         ConferenceDTO conferenceDTO1 = conferenceService.saveConference(conferenceDTO);
         conferenceDTO1.getKeynotesIds().forEach(keynoteId -> {conferenceDTO1.getKeynotes().add(keynoteRestClient.getKeynoteById(keynoteId));});
         return conferenceDTO1;

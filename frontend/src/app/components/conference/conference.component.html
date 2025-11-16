@@ -1,0 +1,205 @@
+<mat-card>
+  <mat-card-header>
+    <mat-card-title>Conference Management</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <button mat-raised-button color="primary" (click)="openAddForm()" *ngIf="!showForm && !showDetails" style="margin-bottom: 20px;">
+      <mat-icon>add</mat-icon>
+      Add Conference
+    </button>
+
+    <!-- Form Section -->
+    <mat-card *ngIf="showForm" class="form-card">
+      <mat-card-header>
+        <mat-card-title>{{ isEditMode ? 'Edit Conference' : 'Add Conference' }}</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <form #conferenceForm="ngForm">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Title</mat-label>
+            <input matInput [(ngModel)]="currentConference.title" name="title" required>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Type</mat-label>
+            <mat-select [(ngModel)]="currentConference.type" name="type" required>
+              <mat-option value="COMMERCIAL">COMMERCIAL</mat-option>
+              <mat-option value="ACADEMIC">ACADEMIC</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Date</mat-label>
+            <input matInput [matDatepicker]="picker" [(ngModel)]="currentConference.date" name="date" required>
+            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Duration (hours)</mat-label>
+            <input matInput type="number" [(ngModel)]="currentConference.duration" name="duration" required>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Number of Registrants</mat-label>
+            <input matInput type="number" [(ngModel)]="currentConference.numberOfRegistrants" name="registrants" required>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Score</mat-label>
+            <input matInput type="number" [(ngModel)]="currentConference.score" name="score" required>
+          </mat-form-field>
+
+          <div class="form-actions">
+            <button mat-button (click)="cancelForm()" type="button">Cancel</button>
+            <button mat-raised-button color="primary" (click)="saveConference()" type="button" [disabled]="!conferenceForm.form.valid">
+              {{ isEditMode ? 'Update' : 'Save' }}
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Details Section -->
+    <mat-card *ngIf="showDetails && selectedConference" class="details-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>info</mat-icon>
+          Conference Details
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <mat-card class="info-section">
+          <mat-card-header>
+            <mat-card-title>{{ selectedConference.title }}</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="detail-row">
+              <strong>Type:</strong> <span>{{ selectedConference.type }}</span>
+            </div>
+            <div class="detail-row">
+              <strong>Date:</strong> <span>{{ selectedConference.date | date }}</span>
+            </div>
+            <div class="detail-row">
+              <strong>Duration:</strong> <span>{{ selectedConference.duration }} hours</span>
+            </div>
+            <div class="detail-row">
+              <strong>Registrants:</strong> <span>{{ selectedConference.numberOfRegistrants }}</span>
+            </div>
+            <div class="detail-row">
+              <strong>Score:</strong> <span>{{ selectedConference.score }}</span>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-divider style="margin: 20px 0;"></mat-divider>
+
+        <mat-card class="info-section">
+          <mat-card-header>
+            <mat-card-title>Keynotes ({{ selectedConference.keynotes?.length || 0 }})</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <mat-list *ngIf="selectedConference.keynotes && selectedConference.keynotes.length > 0; else noKeynotes">
+              <mat-list-item *ngFor="let keynote of selectedConference.keynotes">
+                <mat-icon matListItemIcon>person</mat-icon>
+                <div matListItemTitle>{{ keynote.prenom }} {{ keynote.nom }}</div>
+                <div matListItemLine>{{ keynote.email }}</div>
+                <div matListItemLine><em>{{ keynote.fonction }}</em></div>
+              </mat-list-item>
+            </mat-list>
+            <ng-template #noKeynotes>
+              <p class="no-data">No keynotes available</p>
+            </ng-template>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-divider style="margin: 20px 0;"></mat-divider>
+
+        <mat-card class="info-section">
+          <mat-card-header>
+            <mat-card-title>Reviews ({{ selectedConference.reviews?.length || 0 }})</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <mat-list *ngIf="selectedConference.reviews && selectedConference.reviews.length > 0; else noReviews">
+              <mat-list-item *ngFor="let review of selectedConference.reviews">
+                <mat-icon matListItemIcon>rate_review</mat-icon>
+                <div matListItemTitle>
+                  <span *ngFor="let star of [1,2,3,4,5]" class="star-icon" [class.filled]="star <= review.stars">★</span>
+                  ({{ review.stars }}/5)
+                </div>
+                <div matListItemLine>{{ review.date | date }}</div>
+                <div matListItemLine>{{ review.text }}</div>
+              </mat-list-item>
+            </mat-list>
+            <ng-template #noReviews>
+              <p class="no-data">No reviews available</p>
+            </ng-template>
+          </mat-card-content>
+        </mat-card>
+
+        <div class="form-actions">
+          <button mat-raised-button color="primary" (click)="closeDetails()">
+            <mat-icon>close</mat-icon>
+            Close
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Table Section -->
+    <table mat-table [dataSource]="conferences" class="mat-elevation-z8" *ngIf="!showForm && !showDetails">
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef>ID</th>
+        <td mat-cell *matCellDef="let conference">{{ conference.id }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="title">
+        <th mat-header-cell *matHeaderCellDef>Title</th>
+        <td mat-cell *matCellDef="let conference">{{ conference.title }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="type">
+        <th mat-header-cell *matHeaderCellDef>Type</th>
+        <td mat-cell *matCellDef="let conference">{{ conference.type }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="date">
+        <th mat-header-cell *matHeaderCellDef>Date</th>
+        <td mat-cell *matCellDef="let conference">{{ conference.date | date }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="duration">
+        <th mat-header-cell *matHeaderCellDef>Duration</th>
+        <td mat-cell *matCellDef="let conference">{{ conference.duration }}h</td>
+      </ng-container>
+
+      <ng-container matColumnDef="numberOfRegistrants">
+        <th mat-header-cell *matHeaderCellDef>Registrants</th>
+        <td mat-cell *matCellDef="let conference">{{ conference.numberOfRegistrants }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="score">
+        <th mat-header-cell *matHeaderCellDef>Score</th>
+        <td mat-cell *matCellDef="let conference">{{ conference.score }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let conference">
+          <button mat-icon-button color="accent" (click)="openDetails(conference)">
+            <mat-icon>visibility</mat-icon>
+          </button>
+          <button mat-icon-button color="primary" (click)="openEditForm(conference)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" (click)="deleteConference(conference.id)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+  </mat-card-content>
+</mat-card>
